@@ -53,7 +53,7 @@ def main():
             res = sf.query(query)
 
             if res["totalSize"] > 0:
-                sf_id = res["records"]["Id"]
+                sf_id = res["records"][0]["Id"]
                 status_code = sf.__getattr__(obj_name).delete(sf_id)
                 print(f"[Deleted] {obj_name} ({external_id_value} / {sf_id}) -> HTTP {status_code}")
             else:
