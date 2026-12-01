@@ -6,24 +6,42 @@ on:
       changed_files:
         required: true
         type: string
+    secrets:
+      SF_USERNAME:
+        required: true
+      SF_CONSUMER_KEY:
+        required: true
+      SF_PRIVATE_KEY:
+        required: true
 
 jobs:
-  capture-changes:
+  deploy:
     runs-on: ubuntu-latest
     steps:
+      # 1. Checkout sf-records (the caller repo) so the JSON files are available
       - name: Checkout sf-records
         uses: actions/checkout@v4
 
-      - name: Print received file list and check disk status
-        run: |
-          echo "=== Received from sf-records ==="
-          echo "Raw input: ${{ inputs.changed_files }}"
-          echo "================================"
+      # 2. Checkout sf-deploy into '_deployer' to access src/main.py & requirements.txt
+      - name: Checkout sf-deploy
+        uses: actions/checkout@v4
+        with:
+          repository: git-2lu/sf-deploy
+          path: _deployer
 
-          for file in ${{ inputs.changed_files }}; do
-            if [ -f "$file" ]; then
-              echo "[ADDED / MODIFIED] $file"
-            else
-              echo "[DELETED] $file"
-            fi
-          done
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r _deployer/requirements.txt
+
+      - name: Deploy changed records to Salesforce
+        env:
+          SF_USERNAME: ${{ secrets.SF_USERNAME }}
+          SF_CONSUMER_KEY: ${{ secrets.SF_CONSUMER_KEY }}
+          SF_PRIVATE_KEY: ${{ secrets.SF_PRIVATE_KEY }}
+          SF_DOMAIN: ${{ inputs.sf_domain }}
+        run: |
+          python _deployer/src/main.py ${{ inputs.changed_files }}
