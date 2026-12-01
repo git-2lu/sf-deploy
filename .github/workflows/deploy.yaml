@@ -1,0 +1,29 @@
+name: Capture Record Changes (Dry Run)
+
+on:
+  workflow_call:
+    inputs:
+      changed_files:
+        required: true
+        type: string
+
+jobs:
+  capture-changes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sf-records
+        uses: actions/checkout@v4
+
+      - name: Print received file list and check disk status
+        run: |
+          echo "=== Received from sf-records ==="
+          echo "Raw input: ${{ inputs.changed_files }}"
+          echo "================================"
+
+          for file in ${{ inputs.changed_files }}; do
+            if [ -f "$file" ]; then
+              echo "[ADDED / MODIFIED] $file"
+            else
+              echo "[DELETED] $file"
+            fi
+          done
