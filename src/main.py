@@ -1,4 +1,4 @@
-from zipfile import Path
+from pathlib import Path
 import json
 from simple_salesforce import Salesforce
 from dotenv import load_dotenv
